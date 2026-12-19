@@ -43,7 +43,7 @@ class TitleResponse(BaseModel):
 
 def get_gemini_llm():
     """Initialize and return Gemini LLM instance"""
-    api_key = "AIzaSyCX9mI09v_cJEjXJgAeQ4AJGUPd0U8RAFY"
+    api_key = os.getenv("GOOGLE_API_KEY")
     if not api_key:
         raise HTTPException(
             status_code=500, 

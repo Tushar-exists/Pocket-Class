@@ -30,7 +30,7 @@
 
 <br>
 
-Put your Firebase project's `NEXT_PUBLIC_FIREBASE_*` values in `.env.local` first.
+Put your Firebase project's `NEXT_PUBLIC_FIREBASE_*` values and a `GOOGLE_API_KEY` for Gemini in `.env.local` first. The key stays on the server.
 
 ```bash
 git clone https://github.com/Tushar-exists/Pocket-Class.git

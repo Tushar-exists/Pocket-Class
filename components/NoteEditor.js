@@ -14,9 +14,6 @@ import { toast } from "sonner";
 const ReactQuill = dynamic(() => import('react-quill-new'), { ssr: false });
 
 
-const GOOGLE_API_KEY = "AIzaSyDtl0jhWceCzSQnT88O5Twm-kpu9DFjaOA";
-const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GOOGLE_API_KEY}`;
-
 export default function NoteEditor() {
   const { user } = useAuth();
   const [content, setContent] = useState('');
@@ -30,34 +27,28 @@ export default function NoteEditor() {
 
   useEffect(() => { setIsClient(true) }, []);
 
-  // This function makes a direct call to the Google Gemini API
+  // The server route holds the API key
   const callGeminiApi = async (task) => {
     setIsLoading(true);
     setError('');
 
-    let prompt;
-    if (task === 'refine') {
-      prompt = `You are a world-class editor. Refine the following note to improve its clarity, style, and grammar, while preserving the core meaning. Do not add any new information. ORIGINAL NOTE: ${content} REFINED NOTE:`;
-    } else {
-      prompt = `Based on the following note, generate a single, short, and compelling title. Do not add any extra text or quotation marks. NOTE: ${content} TITLE:`;
-    }
-
     try {
-      const response = await fetch(API_URL, {
+      const response = await fetch('/api/ai', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }]
-        }),
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${await user?.getIdToken()}`,
+        },
+        body: JSON.stringify({ task, content }),
       });
 
       if (!response.ok) {
         const errData = await response.json();
-        throw new Error(errData.error.message || `HTTP error! Status: ${response.status}`);
+        throw new Error(errData.error || `HTTP error! Status: ${response.status}`);
       }
 
       const data = await response.json();
-      const result = data.candidates[0].content.parts[0].text;
+      const result = data.text;
 
       if (task === 'refine') {
         setSuggestedRefinement(result);
